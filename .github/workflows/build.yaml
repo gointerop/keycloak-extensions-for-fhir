@@ -6,6 +6,14 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+  # Red Hat rebuilds quay.io/keycloak/keycloak:<version> in place when UBI 9 packages (e.g. the JDK) get security
+  # fixes, without a new Keycloak release. Without a commit here we would keep shipping the old base, so rebuild
+  # weekly from main: the fresh runner pulls the current tag, the Trivy gate below checks it, and the image is
+  # pushed with the same tags. Sunday 07:00 America/Sao_Paulo, before the Monday CVE scan in gointerop-keycloak.
+  # A red scheduled run means a new fixable HIGH/CRITICAL: fix it or accept it in .trivyignore.yaml.
+  # Production pins the image by digest (gointerop-keycloak docker-compose.yml): deploying stays a reviewed PR.
+  schedule:
+    - cron: '0 10 * * 0'
 
 env:
   IMAGE_NAME: docker.io/gointerop/keycloak-extensions-for-fhir
