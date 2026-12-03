@@ -17,8 +17,11 @@
 # stops matching on purpose, so the new version gets looked at instead of inheriting the acceptance.
 #
 # Review the whole file on every Keycloak upgrade and at each monthly CVE iteration.
-# Last review: 2026-11-18, Keycloak 26.8.2. The upgrade from 26.7.4 fixed every entry accepted on 2026-09-24
-# (netty-handler, bcprov, mssql-jdbc, pcre2), so they were removed.
+# Last review: 2026-12-03, Keycloak 26.8.2. guava still bundled at 33.6.0 (no newer Keycloak release): entry kept.
+# The OpenJDK CVEs of 2026-11 (CVE-2026-114938..114942) need no entry: the 2026-11-19 rebuild of the upstream
+# 26.8.2 tag ships the fixed JDK, picked up by rebuilding (now weekly, see build.yaml).
+# 2026-11-18: the upgrade from 26.7.4 fixed every entry accepted on 2026-09-24 (netty-handler, bcprov,
+# mssql-jdbc, pcre2), so they were removed.
 
 vulnerabilities:
   # ---- Keycloak 26.8.2 bundled libraries (added 2026-11-18) ----------------------------------------------------
