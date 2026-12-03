@@ -15,11 +15,14 @@
 #
 # Paths name the exact jar, version included: when Keycloak ships a different version of the library the entry
 # stops matching on purpose, so the new version gets looked at instead of inheriting the acceptance.
+# OS (RPM) packages have no file path: scope them with `purls` instead, the exact PURL Trivy reports, version
+# included, for the same reason.
 #
 # Review the whole file on every Keycloak upgrade and at each monthly CVE iteration.
 # Last review: 2026-12-03, Keycloak 26.8.2. guava still bundled at 33.6.0 (no newer Keycloak release): entry kept.
 # The OpenJDK CVEs of 2026-11 (CVE-2026-114938..114942) need no entry: the 2026-11-19 rebuild of the upstream
 # 26.8.2 tag ships the fixed JDK, picked up by rebuilding (now weekly, see build.yaml).
+# sqlite-libs (3 CVEs) got a UBI 9 fix after the upstream tag was rebuilt: accepted until the tag picks it up.
 # 2026-11-18: the upgrade from 26.7.4 fixed every entry accepted on 2026-09-24 (netty-handler, bcprov,
 # mssql-jdbc, pcre2), so they were removed.
 
@@ -36,3 +39,24 @@ vulnerabilities:
       serialization from clients and its Infinispan caches use ProtoStream. Swapping the jar inside the
       Quarkus-augmented build is riskier than a DoS that needs that input.
     expired_at: 2027-01-05
+
+  # ---- UBI 9 base image packages (added 2026-12-03) --------------------------------------------------------------
+  # Exit: Red Hat rebuilds quay.io/keycloak/keycloak:26.8.2 (or ships a newer Keycloak) with sqlite-libs
+  # >= 3.34.1-12.el9_9; the weekly rebuild picks it up, the PURL stops matching and these entries can go. Or expiry.
+  - id: CVE-2026-119373
+    purls: &sqlite-libs
+      - "pkg:rpm/redhat/sqlite-libs@3.34.1-11.el9_8?arch=x86_64&distro=redhat-9.9"
+    statement: &sqlite-statement >-
+      sqlite-libs is in the UBI 9 micro base only as a dependency of the RPM database; Keycloak (Java) never
+      loads libsqlite3 and the image has no sqlite3 CLI (.recover, changesets, FTS need one or a native caller).
+      The base image is distroless (no dnf), so patching it ourselves means rebuilding the root filesystem: not
+      worth it for code that is not reachable, while the upstream tag will be rebuilt with the fix.
+    expired_at: 2026-12-31
+  - id: CVE-2026-119379
+    purls: *sqlite-libs
+    statement: *sqlite-statement
+    expired_at: 2026-12-31
+  - id: CVE-2026-119586
+    purls: *sqlite-libs
+    statement: *sqlite-statement
+    expired_at: 2026-12-31
