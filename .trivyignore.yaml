@@ -19,7 +19,12 @@
 # included, for the same reason.
 #
 # Review the whole file on every Keycloak upgrade and at each monthly CVE iteration.
-# Last review: 2026-12-09, Keycloak 26.8.2. guava still bundled at 33.6.0 (no newer Keycloak release): entry kept.
+# Last review: 2026-12-30, Keycloak 26.8.4. Nothing accepted: the list is empty on purpose.
+# 2026-12-30: guava is bundled at 33.7.2-jre since Keycloak 26.8.3 (exit condition of CVE-2026-102554 met), so
+# the entry was removed. The 26.8.3 base had fixable HIGHs in glibc (CVE-2026-146838), nss/nspr (CVE-2026-149235)
+# and sqlite-libs (CVE-2026-154739/-154740) that failed the 2026-12-27 weekly rebuild; the 26.8.4 base ships
+# them fixed, so they need no entry either.
+# 2026-12-09: guava still bundled at 33.6.0 (no newer Keycloak release): entry kept.
 # 2026-12-09: the 2026-12-07 rebuild of the upstream 26.8.2 tag ships sqlite-libs 3.34.1-12.el9_9, so the
 # sqlite-libs entries (CVE-2026-119373, -119379, -119586) accepted on 2026-12-03 were removed.
 # 2026-12-03: the OpenJDK CVEs of 2026-11 (CVE-2026-114938..114942) need no entry: the 2026-11-19 rebuild of
@@ -27,16 +32,4 @@
 # 2026-11-18: the upgrade from 26.7.4 fixed every entry accepted on 2026-09-24 (netty-handler, bcprov,
 # mssql-jdbc, pcre2), so they were removed.
 
-vulnerabilities:
-  # ---- Keycloak 26.8.2 bundled libraries (added 2026-11-18) ----------------------------------------------------
-  # Exit: delete when a Keycloak release bundles guava >= 33.7.2 (the jar name in /opt/keycloak/lib/lib/main
-  # changes and the gate tells you), or on expiry, whichever comes first.
-  - id: CVE-2026-102554
-    paths:
-      - "opt/keycloak/lib/lib/main/com.google.guava.guava-33.6.0-jre.jar"
-    statement: >-
-      guava DoS (unthrottled allocation) while deserializing CompactHashMap / CompactHashSet /
-      MapMakerInternalMap from a Java serialization stream. Not reachable: Keycloak does not accept Java
-      serialization from clients and its Infinispan caches use ProtoStream. Swapping the jar inside the
-      Quarkus-augmented build is riskier than a DoS that needs that input.
-    expired_at: 2027-01-05
+vulnerabilities: []
